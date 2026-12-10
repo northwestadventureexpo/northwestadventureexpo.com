@@ -15,7 +15,7 @@
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"Event","name":"Northwest Adventure Expo",
 "description":"The Flathead Valley's indoor winter adventure for kids and families: bounce houses, giant slides, obstacle course, gel blaster arena, Teen Night, photo booth and more.",
-"startDate":"2027-02-12T09:00:00-07:00","endDate":"2027-02-14T17:30:00-07:00",
+"startDate":"2027-02-12","endDate":"2027-02-14",
 "eventStatus":"https://schema.org/EventScheduled","eventAttendanceMode":"https://schema.org/OfflineEventAttendanceMode",
 "location":{"@type":"Place","name":"Trade Center, Flathead County Fairgrounds","address":{"@type":"PostalAddress","streetAddress":"265 N Meridian Rd","addressLocality":"Kalispell","addressRegion":"MT","postalCode":"59901","addressCountry":"US"}},
 "organizer":{"@type":"Organization","name":"Northwest Expo LLC","url":"https://northwestadventureexpo.com"},
@@ -132,6 +132,9 @@ header{position:sticky;top:0;z-index:50;background:var(--header);backdrop-filter
 .sess-top{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap}
 .sess h4{margin:0;font-family:'Luckiest Guy',Fredoka,Nunito,system-ui,sans-serif;font-size:1.15rem;color:var(--navy)}
 .sess .time{font-weight:800;color:var(--sky)}
+.time-blur{display:inline-flex;align-items:center;gap:8px;flex-wrap:wrap}
+.time-blur .fake{filter:blur(5px);user-select:none;pointer-events:none}
+.time-blur .soon{font-size:.72rem;font-weight:800;text-transform:uppercase;letter-spacing:.04em;background:var(--ice-2);color:var(--navy);border-radius:999px;padding:2px 9px;filter:none}
 .sess .price{font-weight:800}
 .sess .note{color:var(--muted);font-size:.92rem;margin:0}
 .badge{display:inline-block;background:var(--pink-2);color:var(--badge-ink);border-radius:999px;font-size:.75rem;font-weight:800;padding:2px 10px;text-transform:uppercase;letter-spacing:.04em}
@@ -468,7 +471,7 @@ a.mini{text-decoration:none;display:inline-flex;align-items:center}
   <section class="tight">
     <div class="wrap">
       <div class="tiles">
-        <a href="#teen-night" class="tile"><b>🌙 Teen Night</b><small>Friday 6–10 PM · Teens only</small></a>
+        <a href="#teen-night" class="tile"><b>🌙 Teen Night</b><small>Friday evening · Teens only</small></a>
         <a href="#sponsors" class="tile"><b>🤝 Become a Sponsor</b><small>Reach Flathead families</small></a>
         <a href="#faq" class="tile"><b>❓ Questions?</b><small>Socks, ages, food & more</small></a>
       </div>
@@ -626,6 +629,7 @@ a.mini{text-decoration:none;display:inline-flex;align-items:center}
 const CONFIG = {
   theme: "monkey",                      // "monkey" (logo colors) or "classic" (icy navy + pink)
   showThemeToggle: false,
+  hideTimes: true,                      // true = blur all session times (set false once times are confirmed)
   hidePrices: true,                     // true = hide all ticket pricing on the site (set false once pricing is announced)                // preview button bottom-right; set false before launch
   name: "Northwest Adventure Expo",
   nameAccentWord: "Adventure",          // word shown in accent color in the hero ("" for none)
@@ -647,7 +651,7 @@ const CONFIG = {
   prices: [
     ["Single session (any kid or teen, about 4 hrs)", "TBD"],
     ["Full day: both sessions, same day", "TBD"],
-    ["Teen Night (Fri 6–10 PM, pizza & soda included)", "TBD"],
+    ["Teen Night (Fri evening, pizza & soda included)", "TBD"],
     ["4-pack: single sessions", "TBD"],
     ["4-pack: full-day passes", "TBD"],
     ["Teen Night friend 4-pack", "TBD"],
@@ -775,7 +779,7 @@ const CONFIG = {
     ["Is there a Valentine's drop-off option?", "We're working on a Valentine's drop-off session so parents can grab a date. [Details TBD]"],
     ["Are there raffles and giveaways?", "Yes! Raffle prizes all weekend plus Sunday giveaways. [Prize list and ticket prices TBD]"],
     ["Is there food?", "Yes! Local food trucks, a coffee truck and treats will be on site [lineup TBD], including $5–6 kid-size Expo Kids Meals and snacks [TBD]. Small snacks, water bottles, baby food and allergy-friendly food are welcome. Please leave coolers, full meals and delivery orders at home. All food stays in the eating area to keep the inflatables clean."],
-    ["What is Teen Night?", "A Friday evening session (about 6–10 PM) for teens only, with its own format and rules. See the Teen Night tab."],
+    ["What is Teen Night?", "A Friday evening session for teens only, with its own format and rules. See the Teen Night tab."],
     ["Can I leave and come back?", "Yes, during your session time. Keep your wristband on to get back in."],
     ["Do I have to stay with my child?", "Parents and guardians are welcome to stay for the whole session, and we have seating for parents. You may drop older kids off, but the Expo is not a babysitting service. Kids should know how to reach you, and you need to be reachable and on time at pick-up."],
     ["Can adults go on the inflatables?", "Some of our units are rated for adults and some are kids only. Staff at each unit will let you know who can ride."],
@@ -828,13 +832,16 @@ if (CONFIG.earlyBird.live) {
   eb.hidden = false;
 }
 
+const showTime = (t, icon) => CONFIG.hideTimes
+  ? `<span class="time time-blur"><span class="fake" aria-hidden="true">${icon||""}00:00 AM – 00:00 PM</span><span class="soon">Times coming soon</span></span>`
+  : `<span class="time">${icon||""}${esc(t)}</span>`;
 document.getElementById("days").innerHTML = CONFIG.days.map(d => `
   <article class="day">
     <div class="day-head"><h3>${esc(d.day)}</h3><p>${esc(d.date)}, 2027</p></div>
     ${d.sessions.map(s => `
       <div class="sess">
         <div class="sess-top"><h4>${esc(s.title)} ${s.badge ? `<span class="badge">${esc(s.badge)}</span>` : ""}</h4><span class="price">${price(s.price)}</span></div>
-        <span class="time">🕘 ${esc(s.time)}</span>
+        ${showTime(s.time, "🕘 ")}
         ${s.note ? `<p class="note">${tbd(s.note)}</p>` : ""}
         <p class="note">🎗️ Color-coded wristband for this session</p>
         <div>${bookBtn(s.bookingUrl, "Book This Session")}</div>
@@ -869,7 +876,7 @@ document.getElementById("home-prices").innerHTML = CONFIG.prices.filter(([k]) =>
 
 document.getElementById("team-rules").innerHTML = CONFIG.teamNight.rules.map(r => `<li>${tbd(r)}</li>`).join("");
 document.getElementById("team-book").innerHTML = `
-  <h3>Friday, Feb 12 · 6–10 PM</h3>
+  <h3>Friday, Feb 12 · ${CONFIG.hideTimes ? "Evening (time coming soon)" : "6–10 PM"}</h3>
   ${CONFIG.hidePrices ? "" : `<p style="color:var(--ice-2)">Price: ${price(CONFIG.teamNight.price)}</p>`}
   <p style="color:var(--ice-2)">Capacity is limited. Grab your spot early.</p>
   <p style="color:#fff;font-weight:800">🧦 Socks required.</p>
@@ -936,11 +943,11 @@ document.getElementById("partners").innerHTML = CONFIG.partners.map(p =>
 
 // Sessions tab
 const DAY_BLURB = {
-  Friday: "Kick off the weekend with two daytime sessions, then Teen Night takes over the building from 6 to 10 PM.",
+  Friday: "Kick off the weekend with two daytime sessions, then Teen Night takes over the building in the evening.",
   Saturday: "The big Saturday of the weekend. A morning and an afternoon session; buy ahead to lock in your time.",
   Sunday: "Valentine's Day! Bring your favorite people for a morning or afternoon of play."
 };
-document.getElementById("sessions-days").innerHTML = CONFIG.days.map(d => `<div class="day"><div class="day-head"><h3>${esc(d.day)}</h3><p>${esc(d.date)}</p></div><div class="sess"><p class="note" style="color:var(--navy);font-weight:700">${esc(DAY_BLURB[d.day]||"")}</p></div>${d.sessions.map(x => `<div class="sess"><div class="sess-top"><h4>${esc(x.title)} ${x.badge?`<span class="badge">${esc(x.badge)}</span>`:""}</h4><span class="time">${esc(x.time)}</span></div>${x.note?`<p class="note">${esc(x.note)}</p>`:""}</div>`).join("")}</div>`).join("");
+document.getElementById("sessions-days").innerHTML = CONFIG.days.map(d => `<div class="day"><div class="day-head"><h3>${esc(d.day)}</h3><p>${esc(d.date)}</p></div><div class="sess"><p class="note" style="color:var(--navy);font-weight:700">${esc(DAY_BLURB[d.day]||"")}</p></div>${d.sessions.map(x => `<div class="sess"><div class="sess-top"><h4>${esc(x.title)} ${x.badge?`<span class="badge">${esc(x.badge)}</span>`:""}</h4>${showTime(x.time)}</div>${x.note?`<p class="note">${esc(x.note)}</p>`:""}</div>`).join("")}</div>`).join("");
 // Tabs (hash routing): #home #tickets #inside #teen-night #sponsors #faq
 const VIEWS = ["home","tickets","inside","sessions","teen-night","sponsors","faq"];
 function route() {
