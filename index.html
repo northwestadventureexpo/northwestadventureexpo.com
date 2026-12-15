@@ -193,6 +193,8 @@ header{position:sticky;top:0;z-index:50;background:var(--header);backdrop-filter
 .tiers{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:18px}
 .tier{background:#fff;border-radius:var(--radius);box-shadow:var(--shadow);padding:24px;border-top:6px solid var(--sky);display:flex;flex-direction:column}
 .tier h3{color:var(--navy);margin-bottom:.2em}
+.tier li.inc{list-style:none;margin-left:-18px;font-weight:800;color:var(--navy)}
+.tier .avail{display:inline-block;align-self:flex-start;margin:-4px 0 10px;background:#ffcd00;color:#2a1d52;font:800 .78rem Nunito,sans-serif;letter-spacing:.04em;text-transform:uppercase;padding:3px 10px;border-radius:999px}
 .tier .amt{font-family:'Luckiest Guy',Fredoka,Nunito,system-ui,sans-serif;font-size:1.6rem;color:var(--accent-text);margin-bottom:10px}
 .tier ul{padding-left:18px;margin:0;color:var(--muted)}
 .logos{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px;margin:34px 0}
@@ -581,7 +583,7 @@ a.mini{text-decoration:none;display:inline-flex;align-items:center}
   <section>
     <div class="wrap">
       <h1 class="section-title">Sponsors</h1>
-      <p class="section-sub">Put your business in front of hundreds of Flathead Valley families during the slowest month of winter. Sponsor levels and pricing are being finalized; reach out and we'll build a package that fits.</p>
+      <p class="section-sub">Put your business in front of hundreds of Flathead Valley families during the slowest month of winter. Every level includes everything below it. Session passes are free entry to one session for your staff, customers or family. Pick a level below and send us the form, or email NorthwestExpos@gmail.com.</p>
       <p class="section-sub" style="margin-bottom:18px">Sample pictures show what each sponsorship could look like at the Expo.</p>
       <div class="tiers" id="tiers"></div>
       <h3 class="thanks">Thank You to Our Sponsors</h3>
@@ -747,11 +749,12 @@ const CONFIG = {
     bookingUrl: ""                      // Monkey Business RecTech link when set up
   },
 
-  sponsorTiers: [   // names and amounts are working placeholders. example = sample picture of what the sponsorship looks like
-    { name: "Community Outreach Sponsor", amount: "$TBD", example: { from: "Pixel Castle Combo", label: "Community Partner: Your Logo" }, perks: ["Sends kids from local programs (Sparrow's Nest, CRYJ and more) to the Expo for free", "Recognized as a Community Partner on signage at check-in", "Logo and link on this website", "Thank-you post on our social media"] },
-    { name: "Bounce House Sponsor", amount: "$TBD", example: { from: "Titanium Castle Bounce House", label: "Your Banner Here" }, perks: ["Your banner on one of our inflatables all weekend", "Your name on that attraction here on the website", "Logo and link on this website", "Social media shout-out"] },
-    { name: "Activity Sponsor", amount: "$TBD", example: { from: "Gel Blaster Arena", label: "Gel Blaster Arena · Sponsored by Your Logo" }, perks: ["Own one activity: Gel Blaster Arena, Axe Throwing, BB Gun Shoot, Photo Booth, Teen Night, Raffle or Grippy Socks", "Your logo on that activity's signs", "Vendor table space next to it [TBD]", "Logo and link on this website", "Social media feature post"] },
-    { name: "Presenting Sponsor", amount: "$TBD", example: { presenting: true, label: "Presented by Your Logo" }, perks: ["\"Northwest Adventure Expo presented by [Your Business]\" on the website, signs and ads", "Top logo spot everywhere: website, banners, big screen, wristbands [TBD]", "Premium booth space at the entrance", "Mentions in radio spots and press releases [TBD]", "Comp tickets for your staff and families [TBD]"] }
+  sponsorTiers: [   // confirmed with Emily Dec 15, 2026. Caps (internal): Presenting 2, Adventure 3-4, Explorer 6-8, Trailblazer/Fun Zone no limit
+    { name: "Presenting Sponsor", amount: "$3,000", avail: "Only 2 available", example: { presenting: true, label: "Presented by Your Logo" }, perks: ["Everything in Adventure, plus:", "\"Northwest Adventure Expo presented by [Your Business]\" on the website, banners and advertising", "Top logo spot", "Booth at the entrance", "Mentions in our promotion and any press coverage", "10 session passes", "First shot at renewing for 2028"] },
+    { name: "Adventure Sponsor", amount: "$1,500", avail: "Limited spots", example: { from: "Gel Blaster Arena", label: "Gel Blaster Arena · Sponsored by Your Logo" }, perks: ["Everything in Explorer, plus:", "Your banner on one of the big inflatables, or your name on a whole zone (like the Gel Blaster Arena)", "A table next to it", "Your name in our email and text updates", "6 session passes"] },
+    { name: "Explorer Sponsor", amount: "$750", avail: "Limited spots", example: { from: "Pixel Castle Combo", label: "Community Partner: Your Logo" }, perks: ["Everything in Trailblazer, plus:", "Helps cover free admission for kids from local programs and families in need, through our community partners", "Community Partner sign at check-in", "4 session passes"] },
+    { name: "Trailblazer Sponsor", amount: "$500", example: { from: "Titanium Castle Bounce House", label: "Your Logo on Our Flyers" }, perks: ["Everything in Fun Zone, plus:", "Logo on the event flyers and posters", "Your own social media shout-out", "Send us flyers, coupons or other print materials to hand out", "2 session passes"] },
+    { name: "Fun Zone Sponsor", amount: "$250", example: { from: "Bullseye Ball", label: "This Game Sponsored by Your Logo" }, perks: ["Sponsor one activity, game, prize or inflatable with your name on it", "Logo and link on this website", "Group thank-you post on our social media", "1 session pass"] }
   ],
 
   // Add sponsors as they sign: { name, logo: "logo-file.png" (optional), url (optional) }
@@ -908,8 +911,8 @@ const exHtml = e => !e ? "" : e.presenting
   ? `<div class="ex pres"><b>${esc(CONFIG.name)}</b><span class="tag">${esc(e.label)}</span><small>Sample</small></div>`
   : `<div class="ex">${photoOf(e.from) ? `<img src="${esc(photoOf(e.from))}" alt="" loading="lazy">` : ""}<span class="tag">${esc(e.label)}</span><small>Sample</small></div>`;
 document.getElementById("tiers").innerHTML = CONFIG.sponsorTiers.map(t => `
-  <div class="tier">${exHtml(t.example)}<h3>${esc(t.name)}</h3><div class="amt">${price(t.amount)}</div>
-  <ul>${t.perks.map(p => `<li>${tbd(p)}</li>`).join("")}</ul></div>`).join("");
+  <div class="tier">${exHtml(t.example)}<h3>${esc(t.name)}</h3><div class="amt">${esc(t.amount)}</div>${t.avail ? `<div class="avail">${esc(t.avail)}</div>` : ""}
+  <ul>${t.perks.map(p => /^Everything in/.test(p) ? `<li class="inc">${esc(p)}</li>` : `<li>${tbd(p)}</li>`).join("")}</ul></div>`).join("");
 
 const logos = CONFIG.sponsors.map(s => {
   const inner = s.logo ? `<img src="${esc(s.logo)}" alt="${esc(s.name)}">` : esc(s.name);
