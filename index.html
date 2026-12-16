@@ -538,11 +538,11 @@ a.mini{text-decoration:none;display:inline-flex;align-items:center}
   <section>
     <div class="wrap">
       <h1 class="section-title">Weekend Sessions</h1>
-      <p class="section-sub">Three days, two sessions a day. Here's how it works and what each day looks like.</p>
+      <p class="section-sub">Three days of sessions plus Friday Teen Night. Here's how it works and what each day looks like.</p>
       <div class="tiles" style="margin-bottom:26px">
-        <div class="tile"><b>⏱️ About 4 hours</b><br>Each session gets the whole building: inflatables, gel blasters, games and more.</div>
+        <div class="tile"><b>⏱️ 2½ to 4 hours</b><br>Each session gets the whole building: inflatables, gel blasters, games and more.</div>
         <div class="tile"><b>🎨 Color wristbands</b><br>Your wristband color matches your session, so the building never gets overcrowded.</div>
-        <div class="tile"><b>☀️ Stay all day</b><br>Grab a full-day pass to do both sessions on the same day.</div>
+        <div class="tile"><b>☀️ Stay all day</b><br>Grab a full-day pass to do both sessions on Saturday or Sunday.</div>
       </div>
       <div class="days" id="sessions-days"></div>
       <div class="bring">
@@ -652,20 +652,20 @@ const CONFIG = {
   formTo: ["northwestexpos@gmail.com", "monkeybusinessadventure@gmail.com"],
   formEndpoint: "",                     // Google Sheet web-app URL once set up: saves every sponsor form to a sheet (CRM) and emails formTo
   waiverUrl: "",
-  bookingUrl: "https://app.rectech.cloud/embed/montana-action", // RecTech booking page; swap for the Expo event link when it's built
+  bookingUrl: "",                       // Expo RecTech link goes here Dec 18 ("" = stays on the Tickets tab with the Get Notified signup)
   // waiverUrl above: RecTech waiver link; shows in the FAQ once filled in
   // Logo is built into the page (no outside file needed).
 
   // Ticket price table under the sessions
   prices: [
-    ["Single session (any kid or teen, about 4 hrs)", "TBD"],
-    ["Full day: both sessions, same day", "TBD"],
+    ["Single session (any kid or teen)", "$20"],
+    ["Full day: both sessions, same day (Sat or Sun)", "$30"],
     ["Teen Night (Fri evening, pizza & soda included)", "TBD"],
     ["4-pack: single sessions", "TBD"],
     ["4-pack: full-day passes", "TBD"],
     ["Teen Night friend 4-pack", "TBD"],
     ["Kids under 6", "TBD"],
-    ["Parents / adults", "TBD"],
+    ["Parents / adults", "$5"],
     ["Grippy socks (optional add-on)", "TBD"],
     ["Raffle tickets (1–2 free with entry, extras for sale)", "TBD"],
     ["Photo booth (digital copies sent to you)", "FREE"]
@@ -673,7 +673,7 @@ const CONFIG = {
 
   // Ticket drop + "get notified" signup. Once RecTech is live, paste its signup/waitlist link in signupUrl.
   ticketDrop: {
-    date: "",                           // e.g. "December 15" — shows "Tickets drop December 15". "" = "Tickets drop soon"
+    date: "Friday, December 18",        // e.g. "December 15" — shows "Tickets drop December 15". "" = "Tickets drop soon"
     signupUrl: ""                       // RecTech signup link; "" = use the built-in form below
   },
 
@@ -686,18 +686,17 @@ const CONFIG = {
   // bookingUrl: paste the RecTech link. "" = button shows "Booking Opens Soon"
   // fullDay = the both-sessions pass for that day
   days: [
-    { day: "Friday", date: "February 12", fullDay: { price: "TBD", bookingUrl: "" }, sessions: [
-      { title: "Session 1", time: "9:00 AM – 12:30 PM", price: "TBD", bookingUrl: "" },
-      { title: "Session 2", time: "1:00 – 4:30 PM",     price: "TBD", bookingUrl: "" },
-      { title: "Teen Night", time: "6:00 – 10:00 PM",   price: "TBD", bookingUrl: "", note: "Teens only. See Teen Night details.", badge: "Teens" }
+    { day: "Friday", date: "February 12", sessions: [
+      { title: "School Session", time: "Starts 9:00 AM", price: "TBD", bookingUrl: "", note: "For schools and groups. Email us to book your class.", badge: "Schools" },
+      { title: "Teen Night", time: "Starts 6:00 PM",   price: "TBD", bookingUrl: "", note: "Teens only. Details coming soon.", badge: "Teens" }
     ]},
-    { day: "Saturday", date: "February 13", fullDay: { price: "TBD", bookingUrl: "" }, sessions: [
-      { title: "Session 1", time: "9:00 AM – 1:00 PM", price: "TBD", bookingUrl: "" },
-      { title: "Session 2", time: "1:30 – 5:30 PM",    price: "TBD", bookingUrl: "" }
+    { day: "Saturday", date: "February 13", fullDay: { price: "$30", bookingUrl: "" }, sessions: [
+      { title: "Session 1", time: "9:00 AM – 1:00 PM", price: "$20", bookingUrl: "" },
+      { title: "Session 2", time: "1:30 – 5:30 PM",    price: "$20", bookingUrl: "" }
     ]},
-    { day: "Sunday", date: "February 14", fullDay: { price: "TBD", bookingUrl: "" }, sessions: [
-      { title: "Session 1", time: "9:00 AM – 1:00 PM", price: "TBD", bookingUrl: "", note: "Valentine's Day!", badge: "❤️ Valentine's" },
-      { title: "Session 2", time: "1:30 – 5:30 PM",    price: "TBD", bookingUrl: "", note: "" }
+    { day: "Sunday", date: "February 14", fullDay: { price: "$30", bookingUrl: "" }, sessions: [
+      { title: "Session 1", time: "9:00 – 11:30 AM", price: "$20", bookingUrl: "", note: "Valentine's Day!", badge: "❤️ Valentine's" },
+      { title: "Session 2", time: "11:45 AM – 2:00 PM", price: "$20", bookingUrl: "", note: "" }
     ]}
   ],
 
@@ -777,13 +776,14 @@ const CONFIG = {
     ["Where is it?", "Inside the heated Trade Center building at the Flathead County Fairgrounds, 265 N Meridian Rd, Kalispell. Enter the grounds at the stoplight at Meridian Road and Two Mile Drive."],
     ["What ages is it for?", "The expo is geared toward kids 6 and up, with plenty for teens too, plus a teens-only Teen Night on Friday. Gel blasters are ages 6 and up."],
     ["Do parents and adults need a ticket?", "Yes, every adult who enters needs an adult ticket. Kids' tickets don't require an adult ticket to be bought with them, and adults can buy theirs ahead or at the door."],
+    ["Does my ticket include all the activities?", "Yes! Your session ticket covers the bounce houses, slides, obstacle course, games, axe throwing and BB gun shoot, plus gel blaster games for ages 6 and up. Only extras like additional raffle tickets and grippy socks are sold on site."],
     ["Is it cheaper to buy ahead?", "Yes. Online tickets bought before the event are priced lower than at the door. Watch for early bird pricing and promo codes."],
     ["Do I need to sign a waiver?", "Yes. A waiver is signed for every guest as part of booking. Need to sign one separately? {WAIVER}"],
     ["Are socks required?", "Yes. Socks are required on all inflatables. Any socks work; grippy socks are not required, but we'll have them for sale on site if you forget."],
     ["When do tickets go on sale? How much are they?", "Tickets go live Friday, December 18, 2026 at northwestadventureexpo.com. Ticket prices will be announced that day. Follow our Facebook event or sign up for updates so you don't miss it."],
     ["How do wristbands work?", "Everyone gets a color-coded wristband at check-in that matches their session. Keep it on while you're inside; it's how our staff know you're in the right session."],
-    ["How long is each session?", "About 3½–4 hours. Two sessions each on Saturday and Sunday, plus Friday sessions and Teen Night on Friday evening. Exact times TBD."],
-    ["How does ticket pricing work?", "The earlier you buy, the less you pay: early bird, then advance, then a higher day-of price. Promo codes will be announced on our socials and radio ads."],
+    ["How long is each session?", "Saturday sessions run about 4 hours and Sunday sessions about 2½ hours. Friday has a school session in the morning and Teen Night in the evening."],
+    ["How does ticket pricing work?", "The earlier you buy, the less you pay: early bird, then advance, then a higher day-of price. Watch our social media posts for promo codes."],
     ["Can I get a discount for donating food?", "Yes. Bring a can of food at the door for $1 off. Donations go to a local charity [Veterans Pantry or Sparrow's Nest TBD]."],
     ["Is there a birthday special?", "Kids celebrating a birthday that weekend get a special deal. [Details TBD]"],
     ["Is there a Valentine's drop-off option?", "We're working on a Valentine's drop-off session so parents can grab a date. [Details TBD]"],
@@ -799,13 +799,13 @@ const CONFIG = {
     ["Are strollers allowed?", "Yes, strollers are welcome. Please park them out of the way of the inflatables."],
     ["Can my school or group come?", "Yes! We're reaching out to local schools about our Friday session, and schools and groups are welcome to contact us first at northwestexpos@gmail.com."],
     ["Can I bring my dog?", "Service animals only, please."],
-    ["How do I get updates?", "Follow our Facebook event, find us on Instagram @northwestadventureexpo, or sign up on this site for email updates. Lots of details are still coming together, and we'll post them as they're confirmed."],
+    ["How do I get updates?", "Follow our Facebook event, find us on Instagram and TikTok @northwestadventureexpo, or sign up on this site for email updates. Lots of details are still coming together, and we'll post them as they're confirmed."],
     ["Who puts on the Northwest Adventure Expo?", "The Expo is hosted by Northwest Expo LLC. The Fun Zone (bounce houses, obstacle course, slides and games) is brought to you by Monkey Business Adventures, and the gel blaster arena is run by Montana Action Paintball."],
     ["Can toddlers and kids under 6 come?", "Yes. Pricing and a toddler-friendly area for kids under 6 are being finalized. [TBD]"],
     ["Where do I park?", "Free parking at the Flathead County Fairgrounds. [Lot and entrance TBD]"],
     ["Is there a coat check?", "Yes, run by volunteers. [Cost or donation TBD]"],
     ["Is the building accessible?", "The building is indoors and heated. [Accessibility details TBD] Email us with any questions about your family's needs."],
-    ["What's the refund policy?", "[TBD]"],
+    ["What's the refund policy?", "Refunds are available until January 13, 2027 (30 days before the Expo). After that, refunds are only given case by case: email us at northwestexpos@gmail.com with your order and the reason. Every refund is reviewed and approved by hand, and ticket processing fees are not refundable. Can't make your session? Ask about switching to another one."],
     ["How do I become a sponsor or vendor?", "Fill out the form on the Sponsors tab or email us at northwestexpos@gmail.com."]
   ]
 };
@@ -953,7 +953,7 @@ document.getElementById("partners").innerHTML = CONFIG.partners.map(p =>
 
 // Sessions tab
 const DAY_BLURB = {
-  Friday: "Kick off the weekend with two daytime sessions, then Teen Night takes over the building in the evening.",
+  Friday: "A morning session for schools and groups, then Teen Night takes over the building in the evening.",
   Saturday: "The big Saturday of the weekend. A morning and an afternoon session; buy ahead to lock in your time.",
   Sunday: "Valentine's Day! Bring your favorite people for a morning or afternoon of play."
 };
