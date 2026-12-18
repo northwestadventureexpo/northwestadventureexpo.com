@@ -19,7 +19,7 @@
 "eventStatus":"https://schema.org/EventScheduled","eventAttendanceMode":"https://schema.org/OfflineEventAttendanceMode",
 "location":{"@type":"Place","name":"Trade Center, Flathead County Fairgrounds","address":{"@type":"PostalAddress","streetAddress":"265 N Meridian Rd","addressLocality":"Kalispell","addressRegion":"MT","postalCode":"59901","addressCountry":"US"}},
 "organizer":{"@type":"Organization","name":"Northwest Expo LLC","url":"https://northwestadventureexpo.com"},
-"offers":{"@type":"Offer","url":"https://northwestadventureexpo.com/#tickets","availability":"https://schema.org/PreOrder"},
+"offers":{"@type":"Offer","url":"https://northwestadventureexpo.com/#tickets","availability":"https://schema.org/InStock","price":"20","priceCurrency":"USD","validFrom":"2026-12-18T10:00:00-07:00"},
 "typicalAgeRange":"6-17"}
 </script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -495,7 +495,7 @@ a.mini{text-decoration:none;display:inline-flex;align-items:center}
   <section>
     <div class="wrap">
       <h1 class="section-title">Sessions &amp; Tickets</h1>
-      <p class="section-sub">Three days of indoor winter fun over Valentine's weekend. Times are being finalized. Pick a session and book ahead.</p>
+      <p class="section-sub">Three days of indoor winter fun over Valentine's weekend. Each session runs about 3 hours. Pick a session and book ahead.</p>
             <div class="safe"><b>🛡️ Buy safe: official channels only</b>Tickets, vendor booths and sponsorships are sold only through northwestadventureexpo.com and our official ticket page. We never ask for payment through Facebook comments, Messenger or texts. If someone reaches out about the Expo, verify with us first at northwestexpos@gmail.com before you pay anything.</div>
       <div class="fbevent"><span>📣 Follow the official Facebook event for ticket drops, new attractions and updates.</span><a href="https://www.facebook.com/events/1125520503638418/" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M24 12.07C24 5.4 18.63 0 12 0S0 5.4 0 12.07C0 18.1 4.39 23.1 10.13 24v-8.44H7.08v-3.49h3.05V9.41c0-3.02 1.79-4.69 4.53-4.69 1.31 0 2.68.23 2.68.23v2.97h-1.51c-1.49 0-1.96.93-1.96 1.88v2.26h3.33l-.53 3.49h-2.8V24C19.61 23.1 24 18.1 24 12.07z"/></svg>Facebook Event</a></div>
       <div class="notify" id="notify-t"></div>
@@ -540,7 +540,7 @@ a.mini{text-decoration:none;display:inline-flex;align-items:center}
       <h1 class="section-title">Weekend Sessions</h1>
       <p class="section-sub">Three days of sessions plus Friday Teen Night. Here's how it works and what each day looks like.</p>
       <div class="tiles" style="margin-bottom:26px">
-        <div class="tile"><b>⏱️ 2½ to 4 hours</b><br>Each session gets the whole building: inflatables, gel blasters, games and more.</div>
+        <div class="tile"><b>⏱️ About 3 hours</b><br>Each session gets the whole building: inflatables, gel blasters, games and more.</div>
         <div class="tile"><b>🎨 Color wristbands</b><br>Your wristband color matches your session, so the building never gets overcrowded.</div>
         <div class="tile"><b>☀️ Stay all day</b><br>Grab a full-day pass to do both sessions on Saturday or Sunday.</div>
       </div>
@@ -635,11 +635,18 @@ a.mini{text-decoration:none;display:inline-flex;align-items:center}
 /* ================================================================
    CONFIG: edit everything here
    ================================================================ */
+// ===== TICKET LAUNCH SWITCH (auto-flips at 10:00 AM MST Fri Dec 18) =====
+const LAUNCH = new Date("2026-12-18T10:00:00-07:00").getTime();
+const EARLYBIRD_END = new Date("2026-12-21T00:00:00-07:00").getTime();
+const LIVE = Date.now() >= LAUNCH;
+const EB_LIVE = LIVE && Date.now() < EARLYBIRD_END;
+if (!LIVE && LAUNCH - Date.now() < 12*3600e3) setTimeout(() => location.reload(), LAUNCH - Date.now() + 3000);
+const RT = u => LIVE ? u : "";
 const CONFIG = {
   theme: "monkey",                      // "monkey" (logo colors) or "classic" (icy navy + pink)
   showThemeToggle: false,
-  hideTimes: true,                      // true = blur all session times (set false once times are confirmed)
-  hidePrices: true,                     // true = hide all ticket pricing on the site (set false once pricing is announced)                // preview button bottom-right; set false before launch
+  hideTimes: false,                     // true = blur all session times (set false once times are confirmed)
+  hidePrices: !LIVE,                    // true = hide all ticket pricing on the site (set false once pricing is announced)                // preview button bottom-right; set false before launch
   name: "Northwest Adventure Expo",
   nameAccentWord: "Adventure",          // word shown in accent color in the hero ("" for none)
   tagline: "The Flathead Valley's biggest indoor winter adventure for kids and families",
@@ -652,6 +659,7 @@ const CONFIG = {
   formTo: ["northwestexpos@gmail.com", "monkeybusinessadventure@gmail.com"],
   formEndpoint: "",                     // Google Sheet web-app URL once set up: saves every sponsor form to a sheet (CRM) and emails formTo
   waiverUrl: "",
+  gaId: "",                            // Google Analytics measurement ID (G-XXXXXXX); "" = off
   bookingUrl: "",                       // Expo RecTech link goes here Dec 18 ("" = stays on the Tickets tab with the Get Notified signup)
   // waiverUrl above: RecTech waiver link; shows in the FAQ once filled in
   // Logo is built into the page (no outside file needed).
@@ -661,9 +669,6 @@ const CONFIG = {
     ["Single session (any kid or teen)", "$20"],
     ["Full day: both sessions, same day (Sat or Sun)", "$30"],
     ["Teen Night (Fri evening, pizza & soda included)", "TBD"],
-    ["4-pack: single sessions", "TBD"],
-    ["4-pack: full-day passes", "TBD"],
-    ["Teen Night friend 4-pack", "TBD"],
     ["Kids under 6", "TBD"],
     ["Parents / adults", "$5"],
     ["Grippy socks (optional add-on)", "TBD"],
@@ -678,33 +683,33 @@ const CONFIG = {
   },
 
   earlyBird: {
-    live: false,                        // true = show pink banner at top
-    text: "🐦 Early bird pricing is live! Save on tickets through Feb 1.",
-    code: ""                            // e.g. "EARLYBIRD", shown if set
+    live: EB_LIVE,                      // auto: on Dec 18 10 AM through Sun Dec 20
+    text: "🐦 Early bird: $16 sessions, $24 full day. This weekend only (ends Sun Dec 20), 50 per session.",
+    code: "EARLYBIRD"                            // e.g. "EARLYBIRD", shown if set
   },
 
   // bookingUrl: paste the RecTech link. "" = button shows "Booking Opens Soon"
   // fullDay = the both-sessions pass for that day
   days: [
     { day: "Friday", date: "February 12", sessions: [
-      { title: "School Session", time: "Starts 9:00 AM", price: "TBD", bookingUrl: "", note: "For schools and groups. Email us to book your class.", badge: "Schools" },
-      { title: "Teen Night", time: "Starts 6:00 PM",   price: "TBD", bookingUrl: "", note: "Teens only. Details coming soon.", badge: "Teens" }
+      { title: "School Session", time: "Morning (time coming soon)", price: "TBD", bookingUrl: "", note: "For schools and groups. Email us to book your class.", badge: "Schools" },
+      { title: "Teen Night", time: "6:00 – 9:00 PM",   price: "TBD", bookingUrl: "", note: "Teens only. Tickets and details coming soon.", badge: "Teens" }
     ]},
-    { day: "Saturday", date: "February 13", fullDay: { price: "$30", bookingUrl: "" }, sessions: [
-      { title: "Session 1", time: "9:00 AM – 1:00 PM", price: "$20", bookingUrl: "" },
-      { title: "Session 2", time: "1:30 – 5:30 PM",    price: "$20", bookingUrl: "" }
+    { day: "Saturday", date: "February 13", fullDay: { price: "$30", bookingUrl: RT("https://app.rectech.cloud/w/montana-action/events/northwest-adventure-expo-sat-feb-13-session-1") }, sessions: [
+      { title: "Session 1", time: "9:00 AM – 12:00 PM", price: "$20", bookingUrl: RT("https://app.rectech.cloud/w/montana-action/events/northwest-adventure-expo-sat-feb-13-session-1") },
+      { title: "Session 2", time: "1:30 – 4:30 PM",    price: "$20", bookingUrl: RT("https://app.rectech.cloud/w/montana-action/events/northwest-adventure-expo-sat-feb-13-session-2") }
     ]},
-    { day: "Sunday", date: "February 14", fullDay: { price: "$30", bookingUrl: "" }, sessions: [
-      { title: "Session 1", time: "9:00 – 11:30 AM", price: "$20", bookingUrl: "", note: "Valentine's Day!", badge: "❤️ Valentine's" },
-      { title: "Session 2", time: "11:45 AM – 2:00 PM", price: "$20", bookingUrl: "", note: "" }
+    { day: "Sunday", date: "February 14", fullDay: { price: "$30", bookingUrl: RT("https://app.rectech.cloud/w/montana-action/events/northwest-adventure-expo-sun-feb-14-session-1") }, sessions: [
+      { title: "Session 1", time: "9:00 AM – 12:00 PM", price: "$20", bookingUrl: RT("https://app.rectech.cloud/w/montana-action/events/northwest-adventure-expo-sun-feb-14-session-1"), note: "Valentine's Day!", badge: "❤️ Valentine's" },
+      { title: "Session 2", time: "Starts 12:15 PM (end time coming soon)", price: "$20", bookingUrl: RT("https://app.rectech.cloud/w/montana-action/events/northwest-adventure-expo-sun-feb-14-session-2"), note: "" }
     ]}
   ],
 
   // Price ladder: shown in the "buy ahead" box. Earliest first.
   priceLadder: [
-    { label: "Early Bird", price: "TBD", when: "Through [date TBD]" },
-    { label: "Advance",    price: "TBD", when: "Session / full day, until [date TBD]" },
-    { label: "Day-Of",     price: "TBD", when: "Online or at the door" }
+    { label: "Early Bird", price: "$16 / $24", when: "Dec 18–20 only, code EARLYBIRD, 50 per session" },
+    { label: "Advance",    price: "$20 / $30", when: "Session / full day, online" },
+    { label: "Day-Of",     price: "TBD", when: "At the door, if the session isn't sold out" }
   ],
 
   teamNight: {   // Teen Night settings
@@ -716,7 +721,7 @@ const CONFIG = {
       "Golf simulator: partner TBD",
       "Drop-off and pick-up rules: [TBD]",
       "Code of conduct: one warning, then out [TBD]",
-      "Pricing announced when tickets go live Fri, Dec 18"
+      "Tickets and pricing coming soon"
     ],
     bookingUrl: "",
     price: "TBD"
@@ -780,7 +785,7 @@ const CONFIG = {
     ["Is it cheaper to buy ahead?", "Yes. Online tickets bought before the event are priced lower than at the door. Watch for early bird pricing and promo codes."],
     ["Do I need to sign a waiver?", "Yes. A waiver is signed for every guest as part of booking. Need to sign one separately? {WAIVER}"],
     ["Are socks required?", "Yes. Socks are required on all inflatables. Any socks work; grippy socks are not required, but we'll have them for sale on site if you forget."],
-    ["When do tickets go on sale? How much are they?", "Tickets go live Friday, December 18, 2026 at northwestadventureexpo.com. Ticket prices will be announced that day. Follow our Facebook event or sign up for updates so you don't miss it."],
+    ["When do tickets go on sale? How much are they?", "Tickets are on sale now at northwestadventureexpo.com (Tickets tab). Kids and teens are $20 per session or $30 for a full day (both sessions Saturday or Sunday). Parents and adults are $5. Early bird pricing ($16 session / $24 full day) runs Dec 18–20 only with code EARLYBIRD, limited to 50 per session."],
     ["How do wristbands work?", "Everyone gets a color-coded wristband at check-in that matches their session. Keep it on while you're inside; it's how our staff know you're in the right session."],
     ["How long is each session?", "Saturday sessions run about 4 hours and Sunday sessions about 2½ hours. Friday has a school session in the morning and Teen Night in the evening."],
     ["How does ticket pricing work?", "The earlier you buy, the less you pay: early bird, then advance, then a higher day-of price. Watch our social media posts for promo codes."],
@@ -827,7 +832,7 @@ const tbd = s => esc(s).replace(/\[?TBD\]?/g, '<span class="tbd">TBD</span>');
 const price = p => CONFIG.hidePrices ? '' : (/TBD/.test(p) ? '<span class="tbd">Price TBD</span>' : esc(p));
 const bookBtn = (url, label, cls="btn-pink") => url
   ? `<a class="btn ${cls}" href="${esc(url)}" target="_blank" rel="noopener">${label}</a>`
-  : `<span class="btn ${cls}" aria-disabled="true">Booking Opens Soon</span>`;
+  : `<span class="btn ${cls}" aria-disabled="true">${LIVE ? "Booking Opens Soon" : "Opens Dec 18, 10 AM"}</span>`;
 
 document.querySelectorAll("[data-k]").forEach(el => {
   const v = CONFIG[el.dataset.k]; el.textContent = v;
@@ -886,7 +891,7 @@ document.getElementById("home-prices").innerHTML = CONFIG.prices.filter(([k]) =>
 
 document.getElementById("team-rules").innerHTML = CONFIG.teamNight.rules.map(r => `<li>${tbd(r)}</li>`).join("");
 document.getElementById("team-book").innerHTML = `
-  <h3>Friday, Feb 12 · ${CONFIG.hideTimes ? "Evening (time coming soon)" : "6–10 PM"}</h3>
+  <h3>Friday, Feb 12 · ${CONFIG.hideTimes ? "Evening (time coming soon)" : "6–9 PM"}</h3>
   ${CONFIG.hidePrices ? "" : `<p style="color:var(--ice-2)">Price: ${price(CONFIG.teamNight.price)}</p>`}
   <p style="color:var(--ice-2)">Capacity is limited. Grab your spot early.</p>
   <p style="color:#fff;font-weight:800">🧦 Socks required.</p>
@@ -895,9 +900,9 @@ document.getElementById("team-book").innerHTML = `
 if (CONFIG.hidePrices) {
   document.querySelectorAll(".prices, #ladder").forEach(e => e.style.display = "none");
   const hp = document.getElementById("home-prices");
-  if (hp) hp.outerHTML = '<p class="note" style="font-size:1.05em">🎟️ Ticket prices will be announced when tickets go live <b>Friday, Dec 18</b>.</p>';
+  if (hp) hp.outerHTML = '<p class="note" style="font-size:1.05em">🎟️ Tickets and prices go live <b>today, Fri Dec 18 at 10 AM</b>.</p>';
   const lad = document.getElementById("ladder");
-  if (lad) lad.insertAdjacentHTML("afterend", '<p class="note" style="margin:8px 0 0">🎟️ Ticket prices announced when tickets go live <b>Friday, Dec 18</b>.</p>');
+  if (lad) lad.insertAdjacentHTML("afterend", '<p class="note" style="margin:8px 0 0">🎟️ Tickets and prices go live <b>Fri Dec 18 at 10 AM</b>.</p>');
 }
 
 const mb = CONFIG.monkeyBusiness;
@@ -974,14 +979,15 @@ function route() {
   window.scrollTo(0, 0);
 }
 window.addEventListener("hashchange", route);
+if (LIVE) { const nt = document.getElementById("notify-t"), ba = document.querySelector(".buyahead"); if (nt && ba) ba.after(nt); }
 route();
 
 // Ticket drop signup
 const td = CONFIG.ticketDrop;
-const dropLine = td.date ? `Tickets drop ${esc(td.date)}` : "Tickets drop soon";
+const dropLine = LIVE ? "Get Expo news &amp; deals" : (td.date ? `Tickets drop ${esc(td.date)}, 10 AM` : "Tickets drop soon");
 ["notify","notify-t"].forEach(id => {
   const box = document.getElementById(id);
-  box.innerHTML = `<h3>🔔 ${dropLine}</h3><p>Be first in line for early bird pricing. We'll let you know the moment tickets go live.</p>` +
+  box.innerHTML = `<h3>🔔 ${dropLine}</h3><p>${LIVE ? "Promo codes, new attractions and updates, straight to your inbox." : "Be first in line for early bird pricing. We'll let you know the moment tickets go live."}</p>` +
     (td.signupUrl
       ? `<a class="btn btn-pink btn-block" href="${esc(td.signupUrl)}" target="_blank" rel="noopener">Get Notified</a>`
       : `<form><input name="name" placeholder="Name" required><input type="email" name="email" placeholder="Email" required><input type="tel" name="phone" placeholder="Phone (for a text alert)" style="grid-column:1/-1"><input type="hidden" name="interest" value="Ticket drop alert"><button class="btn btn-pink" type="submit">Get Notified</button></form><small>By signing up, you agree to get Expo updates plus occasional news and deals from Monkey Business Adventures and Montana Action Paintball. Unsubscribe anytime.</small>`);
@@ -989,7 +995,7 @@ const dropLine = td.date ? `Tickets drop ${esc(td.date)}` : "Tickets drop soon";
   if (f) f.addEventListener("submit", async e => {
     e.preventDefault();
     const d = new FormData(f); d.append("submitted", new Date().toISOString());
-    const ok = () => box.innerHTML = `<h3>🎉 You're on the list!</h3><p>We'll let you know as soon as tickets drop.</p>`;
+    const ok = () => box.innerHTML = `<h3>🎉 You're on the list!</h3><p>${LIVE ? "Watch your inbox for deals and updates." : "We'll let you know as soon as tickets drop."}</p>`;
     if (CONFIG.formEndpoint) { try { await fetch(CONFIG.formEndpoint, { method: "POST", mode: "no-cors", body: new URLSearchParams(d) }); return ok(); } catch (err) {} }
     location.href = `mailto:${CONFIG.formTo[0]}?subject=${encodeURIComponent("Ticket drop alert: " + d.get("name"))}&body=${encodeURIComponent([...d.entries()].map(([k, v]) => k + ": " + v).join("\n"))}`;
     ok();
@@ -1094,6 +1100,15 @@ for (let i = 0; i < 28; i++) {
   document.querySelectorAll(".tabs a").forEach(a=>a.addEventListener("click",()=>set(false)));
   document.addEventListener("keydown",e=>{if(e.key==="Escape")set(false);});
 })();
+</script>
+<script>
+/* Google Analytics: only loads when CONFIG.gaId is set */
+if (CONFIG.gaId) {
+  const g = document.createElement("script"); g.async = true; g.src = "https://www.googletagmanager.com/gtag/js?id=" + CONFIG.gaId; document.head.appendChild(g);
+  window.dataLayer = window.dataLayer || []; window.gtag = function(){ dataLayer.push(arguments); };
+  gtag("js", new Date()); gtag("config", CONFIG.gaId);
+  document.addEventListener("click", e => { const a = e.target.closest("a[href*='rectech']"); if (a) gtag("event", "ticket_click", { link_url: a.href }); });
+}
 </script>
 </body>
 </html>
