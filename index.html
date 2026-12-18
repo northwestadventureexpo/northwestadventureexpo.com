@@ -638,7 +638,8 @@ a.mini{text-decoration:none;display:inline-flex;align-items:center}
 // ===== TICKET LAUNCH SWITCH (auto-flips at 10:00 AM MST Fri Dec 18) =====
 const LAUNCH = new Date("2026-12-18T10:00:00-07:00").getTime();
 const EARLYBIRD_END = new Date("2026-12-21T00:00:00-07:00").getTime();
-const LIVE = Date.now() >= LAUNCH;
+const PREVIEW = /[?&]preview=nick\b/.test(location.search);  // private test link: northwestadventureexpo.com/?preview=nick#tickets
+const LIVE = PREVIEW || Date.now() >= LAUNCH;
 const EB_LIVE = LIVE && Date.now() < EARLYBIRD_END;
 if (!LIVE && LAUNCH - Date.now() < 12*3600e3) setTimeout(() => location.reload(), LAUNCH - Date.now() + 3000);
 const RT = u => LIVE ? u : "";
